@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Nuit</title>
+<script src="./support.js"></script>
+<script src="./three.min.js"></script>
+<script src="./pad3d.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;margin:0;background:color-mix(in srgb,currentColor 24%,transparent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:currentColor;border:0}
+input.hue{height:12px;border-radius:6px;background:linear-gradient(to right,#ff3b2e,#ffe22e,#2eff5b,#2ee9ff,#3b2eff,#ff2ee0,#ff3b2e)}
+
+</style>
+</helmet>
+<div style="min-height:100vh; box-sizing:border-box; background:#1b1024; color:#f6eefb; font-family:'Figtree',system-ui,sans-serif; font-size:16px; line-height:1.4; display:flex; flex-direction:column">
+<header style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; padding:18px 32px 0; position:relative; z-index:1">
+<h1 style="margin:0; font-size:22px; font-weight:600">Macropad</h1>
+<nav aria-label="Sections"><div style="display:flex; flex-wrap:wrap; gap:6px"><sc-for list="{{ tabs }}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.go }}" style="background:{{ o.bg }}; color:{{ o.fg }}; min-height:44px; padding:0 16px; border-radius:22px; font-size:15px; font-weight:500">{{ o.label }}</button></sc-for></div></nav>
+<p style="margin:0; font-size:14px; color:#c3b1cf">Connecté</p>
+</header>
+<main style="position:relative; flex:1 1 440px; min-height:380px; margin-top:-62px"><canvas ref="{{ cvRef }}" role="img" aria-label="Ton pad en 3D : six touches et une molette. Clique une touche pour la régler, glisse pour tourner autour." style="position:absolute; inset:0; width:100%; height:100%; display:block"></canvas><sc-if value="{{ no3d }}" hint-placeholder-val="{{ false }}"><p style="position:absolute; inset:auto 0 50% 0; text-align:center">La 3D n'est pas disponible ici.</p></sc-if></main>
+<section aria-label="Réglages" style="position:relative; box-sizing:border-box; background:#2a1a37; padding:22px 32px 28px; display:flex; flex-wrap:wrap; gap:24px 48px; align-items:flex-start; min-height:270px">
+<sc-if value="{{ isLights }}" hint-placeholder-val="{{ true }}"><div style="flex:1 1 250px; min-width:0"><h2 style="margin:0; font-size:34px; line-height:1.05; font-weight:600">Lumières</h2><p style="margin:8px 0 0; color:#c9b8d4">Couleur de {{ colorName }}. Clique une autre touche pour la changer.</p></div>
+<div style="flex:2 1 380px; min-width:0; display:flex; flex-direction:column; gap:14px"><div style="display:flex; flex-wrap:wrap; gap:6px"><sc-for list="{{ modes }}" as="o" hint-placeholder-count="6"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.go }}" style="background:{{ o.bg }}; color:{{ o.fg }}; min-height:44px; padding:0 16px; border-radius:22px; font-size:15px; font-weight:500">{{ o.label }}</button></sc-for></div><div style="display:flex; flex-wrap:wrap; gap:4px"><sc-for list="{{ swatches }}" as="w" hint-placeholder-count="9"><button type="button" aria-label="Couleur {{ w.c }}" onClick="{{ w.go }}" style="width:44px; height:44px; padding:5px; border-radius:50%; background:transparent; box-shadow:inset 0 0 0 2px {{ w.ring }}"><span style="display:block; width:34px; height:34px; border-radius:50%; background:{{ w.c }}; box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)"></span></button></sc-for></div></div>
+<div style="flex:1.4 1 300px; min-width:0; display:flex; flex-direction:column; gap:8px"><label for="hue" style="display:grid; grid-template-columns:92px minmax(0,1fr); align-items:center; gap:12px; min-height:36px; font-size:14px">Teinte<input id="hue" class="hue" type="range" min="0" max="359" value="{{ hue }}" onChange="{{ setHue }}"></label><label for="lum" style="display:grid; grid-template-columns:92px minmax(0,1fr); align-items:center; gap:12px; min-height:36px; font-size:14px">Luminosité<input id="lum" class="" type="range" min="0" max="100" value="{{ bright }}" onChange="{{ setBright }}"></label><sc-if value="{{ hasSpeed }}" hint-placeholder-val="{{ false }}"><label for="vit" style="display:grid; grid-template-columns:92px minmax(0,1fr); align-items:center; gap:12px; min-height:36px; font-size:14px">Vitesse<input id="vit" class="" type="range" min="0" max="100" value="{{ speed }}" onChange="{{ setSpeed }}"></label></sc-if><div><button type="button" aria-pressed="{{ rain.on }}" onClick="{{ rain.go }}" disabled="{{ rainbowOff }}" style="min-height:44px; padding:0 16px; border-radius:22px; background:{{ rain.bg }}; color:{{ rain.fg }}">Arc-en-ciel</button></div></div></sc-if>
+<sc-if value="{{ isKeys }}" hint-placeholder-val="{{ false }}"><div style="flex:1 1 250px; min-width:0"><p style="margin:0 0 6px; color:#c9b8d4">{{ name }}, {{ kindName }}</p><h2 style="margin:0; font-size:34px; line-height:1.05; font-weight:600">{{ bindName }}</h2></div>
+<div style="flex:2 1 380px; min-width:0; display:flex; flex-direction:column; gap:18px"><div style="display:flex; flex-wrap:wrap; gap:6px"><sc-for list="{{ kinds }}" as="o" hint-placeholder-count="6"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.go }}" style="background:{{ o.bg }}; color:{{ o.fg }}; min-height:44px; padding:0 16px; border-radius:22px; font-size:15px; font-weight:500">{{ o.label }}</button></sc-for></div><div style="display:flex; flex-wrap:wrap; gap:6px"><sc-for list="{{ options }}" as="o" hint-placeholder-count="6"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.go }}" style="background:{{ o.bg }}; color:{{ o.fg }}; min-height:44px; padding:0 16px; border-radius:22px; font-size:15px; font-weight:500">{{ o.label }}</button></sc-for></div></div>
+<div style="flex:1.2 1 280px; min-width:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px"><sc-for list="{{ keys }}" as="k" hint-placeholder-count="9"><button type="button" aria-pressed="{{ k.on }}" onClick="{{ k.go }}" style="min-height:50px; padding:6px 10px; border-radius:10px; background:{{ k.bg }}; color:{{ k.fg }}; font-size:13px; line-height:1.2">{{ k.name }}</button></sc-for></div></sc-if>
+<sc-if value="{{ isMacros }}" hint-placeholder-val="{{ false }}"><div style="flex:1 1 250px; min-width:0"><h2 style="margin:0; font-size:34px; line-height:1.05; font-weight:600">{{ macroName }}</h2><p style="margin:8px 0 0; color:#c9b8d4">Enregistrée dans le pad</p></div>
+<div style="flex:2 1 380px; min-width:0; display:flex; flex-direction:column; gap:18px"><div style="display:flex; flex-wrap:wrap; gap:6px"><sc-for list="{{ macros }}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.go }}" style="background:{{ o.bg }}; color:{{ o.fg }}; min-height:44px; padding:0 16px; border-radius:22px; font-size:15px; font-weight:500">{{ o.label }}</button></sc-for></div><ol style="margin:0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:6px"><sc-for list="{{ steps }}" as="p" hint-placeholder-count="4"><li style="padding:9px 12px; border-radius:22px; box-shadow:inset 0 0 0 1.5px currentColor; font-size:14px">{{ p.label }}</li></sc-for></ol></div>
+<div style="flex:1 1 220px"><button type="button" onClick="{{ assign }}" style="min-height:48px; padding:0 22px; border-radius:24px; background:#f6eefb; color:#1b1024; font-weight:600">Mettre sur {{ name }}</button></div></sc-if>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tab: 'lumieres', sel: 3, mode: 'touche', rainbow: false, bright: 100, speed: 45, mac: 0, no3d: false,
+      colors: ['#ff4b33', '#ffae1a', '#2fd07a', '#25a8ff', '#7a5cff', '#ff5fa8'],
+      binds: {
+        0: { k: 'raccourci', v: 'Copier', s: '⌘C' }, 1: { k: 'action', v: 'Google Chrome', s: 'Chrome' },
+        2: { k: 'macro', v: 'Tout copier', s: 'Tout copier' }, 3: { k: 'media', v: 'Lecture / pause', s: '▶ ❙❙' },
+        4: { k: 'raccourci', v: 'Annuler', s: '⌘Z' }, 5: { k: 'raccourci', v: 'Capture d\'écran', s: '⇧⌘4' },
+        16: { k: 'media', v: 'Muet', s: '' }, 17: { k: 'media', v: 'Volume +', s: '' }, 18: { k: 'media', v: 'Volume -', s: '' }
+      }
+    };
+    this.tags = {};
+    this.tagRefs = {};
+    [0, 1, 2, 3, 4, 5, 16, 17, 18].forEach((k) => { this.tagRefs[k] = (el) => { this.tags[k] = el; }; });
+    this.cvRef = (el) => { this.cv = el; };
+  }
+  componentDidMount() {
+    const start = () => {
+      if (this.gone) return;
+      if (!window.THREE || !window.Pad3D || !this.cv) { this.wait = setTimeout(start, 60); return; }
+      try {
+        this.pad = window.Pad3D.create(this.cv, Object.assign({ az: 20, el: 31, fill: (w, h) => Math.min(0.72, 1.25 * h / w), shift: [0, 0.035], room: '#1d1328', keyColor: '#cbb6ff', key: 0.4, fillLight: 1.1, env: 1.05, sun: 0.35, shadow: 0.5, floor: 0.6, glow: 1.7, legend: 0.35, legendLed: 0.9 }, {
+          onSelect: (k) => this.pick(k),
+          onFrame: (at) => {
+            const narrow = this.cv.clientWidth < 660;
+            for (const k in at) {
+              const el = this.tags[k];
+              if (!el) continue;
+              el.style.visibility = narrow ? 'hidden' : 'visible';
+              el.style.transform = 'translate(' + at[k][0].toFixed(1) + 'px,' + at[k][1].toFixed(1) + 'px) translate(-50%,' + (k > 2 && k != 16 ? '0' : '-100%') + ')';
+            }
+          }
+        }));
+        this.sync();
+      } catch (e) { this.setState({ no3d: true }); }
+    };
+    start();
+  }
+  componentWillUnmount() { this.gone = true; clearTimeout(this.wait); if (this.pad) this.pad.dispose(); }
+  componentDidUpdate() { this.sync(); }
+  pick(k) { this.setState((s) => ({ sel: k, tab: s.tab === 'lumieres' && k < 6 ? 'lumieres' : 'touches' })); }
+  sync() {
+    if (!this.pad) return;
+    const s = this.state;
+    this.pad.update({
+      selected: s.sel, mode: s.mode, colors: s.colors, color: s.colors[s.sel < 6 ? s.sel : 0], rainbow: s.rainbow,
+      brightness: s.bright / 100, speed: s.speed / 100, labels: [0, 1, 2, 3, 4, 5].map((k) => s.binds[k].s)
+    });
+  }
+  renderVals() {
+    const s = this.state, set = (p) => () => this.setState(p);
+    const names = { 0: 'Touche 1', 1: 'Touche 2', 2: 'Touche 3', 3: 'Touche 4', 4: 'Touche 5', 5: 'Touche 6', 16: 'Molette, appui', 17: 'Molette, à droite', 18: 'Molette, à gauche' };
+    const kinds = { raccourci: 'Raccourci', media: 'Média', souris: 'Souris', macro: 'Macro', action: 'Action Mac', rien: 'Désactivée' };
+    const macros = [
+      { v: 'Tout copier', steps: ['⌘ appuyer', 'A', 'C', '⌘ relâcher'] },
+      { v: 'Nouvel onglet', steps: ['⌘ appuyer', 'T', '⌘ relâcher', 'Attendre 200 ms'] },
+      { v: 'Signer un mail', steps: ['Entrée', 'Entrée', '⌘ appuyer', 'V', '⌘ relâcher'] }
+    ];
+    const choices = {
+      raccourci: [['Copier', '⌘C'], ['Coller', '⌘V'], ['Annuler', '⌘Z'], ['Enregistrer', '⌘S'], ['Capture d\'écran', '⇧⌘4'], ['Changer d\'app', '⌘Tab']],
+      media: [['Lecture / pause', '▶ ❙❙'], ['Piste suivante', '▶▶'], ['Piste précédente', '◀◀'], ['Volume +', 'Vol +'], ['Volume -', 'Vol -'], ['Muet', 'Muet']],
+      souris: [['Clic gauche', 'Clic'], ['Clic droit', 'Clic droit'], ['Clic milieu', 'Clic milieu'], ['Précédent', '←'], ['Suivant', '→']],
+      macro: macros.map((m) => [m.v, m.v]),
+      action: [['Google Chrome', 'Chrome'], ['Terminal', 'Terminal'], ['Musique', 'Musique'], ['Ouvrir un lien', 'Lien'], ['Lancer une commande', '>_']],
+      rien: [['Ne fait rien', '']]
+    };
+    const b = s.binds[s.sel], led = s.colors[s.sel < 6 ? s.sel : 0], knob = s.sel > 5;
+    const bind = (k, c) => this.setState((q) => ({ binds: Object.assign({}, q.binds, { [q.sel]: { k, v: c[0], s: c[1] } }) }));
+    const paint = (c) => this.setState((q) => ({ mode: q.mode === 'eteint' ? 'touche' : q.mode, rainbow: false, colors: q.colors.map((x, i) => (i === (q.sel < 6 ? q.sel : 0) ? c : x)) }));
+    const T = (on, item) => Object.assign(item, { on, bg: on ? '#f6eefb' : '#3d2a4d', fg: on ? '#1b1024' : '#f6eefb' });
+    const m = macros[s.mac], hue = this.hue(led);
+    const rgb = [1, 3, 5].map((i) => parseInt(led.slice(i, i + 2), 16));
+    return {
+      cvRef: this.cvRef, no3d: s.no3d, led, ground: knob ? '#d5d5d1' : led,
+      name: names[s.sel], kindName: kinds[b.k], bindName: b.v, colorName: knob ? names[0] : names[s.sel],
+      isKeys: s.tab === 'touches', isLights: s.tab === 'lumieres', isMacros: s.tab === 'macros',
+      tabs: [['touches', 'Touches'], ['lumieres', 'Lumières'], ['macros', 'Macros']].map(([id, label]) => T(s.tab === id, { label, go: set({ tab: id }), line: s.tab === id ? 'currentColor' : 'transparent' })),
+      keys: [0, 1, 2, 3, 4, 5, 18, 16, 17].map((k) => T(s.sel === k, { name: names[k], bind: s.binds[k].v, ref: this.tagRefs[k], go: () => this.pick(k), dot: k < 6 ? s.colors[k] : 'transparent', weight: s.sel === k ? 700 : 500 })),
+      kinds: Object.keys(kinds).map((k) => T(b.k === k, { label: kinds[k], go: () => bind(k, choices[k][0]) })),
+      options: choices[b.k].map((c) => T(b.v === c[0], { label: c[0], hint: b.k === 'raccourci' ? c[1] : '', go: () => bind(b.k, c) })),
+      modes: [['eteint', 'Éteint'], ['fixe', 'Fixe'], ['respiration', 'Respiration'], ['appui', 'À l\'appui'], ['maree', 'Marée'], ['touche', 'Par touche']].map(([id, label]) => T(s.mode === id, { label, go: set({ mode: id, rainbow: id !== 'touche' && s.rainbow }) })),
+      swatches: ['#ff4b33', '#ffae1a', '#f4e04a', '#2fd07a', '#19d3c5', '#25a8ff', '#7a5cff', '#ff5fa8', '#ffffff'].map((c) => ({ c, go: () => paint(c), ring: !s.rainbow && c === led ? '#f6eefb' : 'transparent' })),
+      rainbowOff: s.mode === 'touche', rain: T(s.rainbow, { go: set({ rainbow: !s.rainbow }) }),
+      hue, setHue: (e) => paint(this.fromHue(+e.target.value)), bright: s.bright, setBright: (e) => this.setState({ bright: +e.target.value }),
+      speed: s.speed, setSpeed: (e) => this.setState({ speed: +e.target.value }), hasSpeed: s.mode === 'respiration' || s.mode === 'maree',
+      macros: macros.map((x, i) => T(s.mac === i, { label: x.v, count: x.steps.length + ' étapes', go: set({ mac: i }) })),
+      steps: m.steps.map((label) => ({ label })), macroName: m.v, assign: () => { bind('macro', [m.v, m.v]); this.setState({ tab: 'touches' }); }
+    };
+  }
+  hue(c) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), v = Math.max(r, g, b), d = v - Math.min(r, g, b);
+    if (!d) return 0;
+    return Math.round((((v === r ? (g - b) / d : v === g ? 2 + (b - r) / d : 4 + (r - g) / d) + 6) % 6) * 60);
+  }
+  fromHue(h) {
+    return '#' + [5, 3, 1].map((n) => { const k = (n + h / 60) % 6; return Math.round(255 * (1 - 0.82 * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0'); }).join('');
+  }
+}
+</script>
+</body>
+</html>
