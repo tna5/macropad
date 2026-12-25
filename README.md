@@ -11,7 +11,7 @@ L'app n'est pas notariée par Apple : macOS la bloque au premier lancement. Pour
 
 ## Ce qui est stocké où
 - **Dans le pad** : raccourcis, touches média et souris, macros, couleurs. Marche sans l'app et sur tout ordinateur.
-- **Sur le Mac** : les actions Mac (ouvrir une app, un lien, lancer une commande) et les noms des macros. L'app doit tourner ; fermer la fenêtre la laisse dans la barre de menus.
+- **Sur le Mac** : les actions Mac (ouvrir une app, un lien, lancer une commande dans une nouvelle fenêtre Terminal ou en arrière-plan) et les noms des macros. L'app doit tourner ; fermer la fenêtre la laisse dans la barre de menus.
 
 Une action Mac écrit dans la touche un raccourci réservé (`⌃⌥⌘F13` à `F18`, `⌃⌥⇧⌘F13` à `F15` pour la molette) que l'app écoute.
 

@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 export type Wire = [number, number, number, number];
 export type Rgb = [number, number, number];
 export type Step = { kind: number; code: number; press: boolean; delay: number };
-export type Action = { kind: "app" | "open" | "shell"; value: string };
+export type Action = { kind: "app" | "open" | "shell" | "terminal"; value: string };
 export type Light = {
   mode: number; brightness: number; speed: number; direction: number;
   single: boolean; hue: number; sat: number;

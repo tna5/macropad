@@ -137,6 +137,10 @@ function Shortcut({ wire, save }: { wire: Wire; save: (w: Wire) => void }) {
   );
 }
 
+const ACTIONS: [Action["kind"], string][] = [
+  ["app", "App"], ["open", "Lien ou fichier"], ["terminal", "Terminal"], ["shell", "Arrière-plan"],
+];
+
 function MacAction({ current, save, run }: {
   current?: Action; save: (a: Action) => void; run: Props["run"];
 }) {
@@ -150,10 +154,9 @@ function MacAction({ current, save, run }: {
   return (
     <div className="stack">
       <div className="choices" role="group" aria-label="Type d'action">
-        <button aria-pressed={kind === "app"} onClick={() => change("app")}>Ouvrir une app</button>
-        <button aria-pressed={kind === "open"} onClick={() => change("open")}>Ouvrir un lien ou fichier</button>
-        <button aria-pressed={kind === "shell"} onClick={() => change("shell")}>Lancer une commande</button>
+        {ACTIONS.map(([k, label]) => <button key={k} aria-pressed={kind === k} onClick={() => change(k)}>{label}</button>)}
       </div>
+      <div className="field">
       {kind === "app" && (
         <select aria-label="Application" value={value} onChange={(e) => setValue(e.target.value)}>
           <option value="">Choisir une application</option>
@@ -167,11 +170,18 @@ function MacAction({ current, save, run }: {
       {kind === "shell" && (
         <textarea aria-label="Commande" value={value} spellCheck={false} rows={3} onChange={(e) => setValue(e.target.value)} placeholder="say bonjour" />
       )}
-      <div className="row">
-        <button className="primary" disabled={!value.trim()} onClick={() => save(action)}>Enregistrer l'action</button>
+      {kind === "terminal" && (
+        <textarea aria-label="Commande à lancer dans Terminal" value={value} spellCheck={false} rows={3} onChange={(e) => setValue(e.target.value)} placeholder="cd ~/mon-projet && bun run dev" />
+      )}
+      <div className="stack">
+        <button className="primary" disabled={!value.trim()} onClick={() => save(action)}>Enregistrer</button>
         <button disabled={!value.trim()} onClick={() => run(api.testAction(action))}>Tester</button>
       </div>
-      <p className="hint">Macropad doit rester ouvert dans la barre de menus pour que cette touche agisse.</p>
+      </div>
+      <p className="hint">
+        {kind === "terminal" && "S'ouvre dans une nouvelle fenêtre. "}{kind === "shell" && "S'exécute sans fenêtre. "}
+        Garde Macropad dans la barre de menus pour que la touche agisse.
+      </p>
     </div>
   );
 }
